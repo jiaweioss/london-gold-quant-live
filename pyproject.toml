@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xau-quant"
+version = "0.1.0"
+description = "London gold / XAUUSD quantitative signal, backtest and GitHub Pages dashboard."
+requires-python = ">=3.9"
+dependencies = [
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "yfinance>=0.2.40",
+  "requests>=2.31",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,37 @@
+{
+  "market": {
+    "primary_symbol": "XAUUSD=X",
+    "fallback_symbol": "GC=F",
+    "twelve_data_symbol": "XAU/USD",
+    "fred_gold_series": "GOLDAMGBD228NLBM",
+    "free_gold_api_url": "https://freegoldapi.com/data/latest.csv",
+    "proxy_etf_symbol": "GLD",
+    "period": "10y",
+    "interval": "1d"
+  },
+  "fred_series": {
+    "DGS10": "us_10y_yield",
+    "DFII10": "us_10y_real_yield",
+    "DTWEXBGS": "broad_usd_index",
+    "VIXCLS": "vix",
+    "DCOILBRENTEU": "brent_oil"
+  },
+  "strategy": {
+    "allow_short": false,
+    "cost_bps": 4.0,
+    "short_weight": 0.55,
+    "medium_weight": 0.45,
+    "buy_threshold": 32,
+    "trim_threshold": 12,
+    "sell_threshold": -18,
+    "strong_sell_threshold": -38,
+    "risk_per_trade": 0.01,
+    "atr_stop_multiple": 2.3,
+    "atr_take_profit_multiple": 3.4,
+    "fair_value_window": 756
+  },
+  "report": {
+    "output_dir": "docs/data",
+    "lookback_points": 520
+  }
+}
