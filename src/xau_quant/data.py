@@ -153,7 +153,7 @@ def load_market_bundle(config: dict) -> MarketBundle:
                 twelve_key,
             )
         except Exception as exc:
-            warnings.append(f"Twelve Data failed: {exc}. Falling back to Yahoo/FRED sources.")
+            warnings.append(f"Twelve Data 行情源暂不可用：{exc}。系统将切换到 Yahoo/FRED 备用数据。")
             prices = pd.DataFrame()
     else:
         prices = pd.DataFrame()
@@ -163,42 +163,38 @@ def load_market_bundle(config: dict) -> MarketBundle:
         try:
             prices = download_prices(source_symbol, market["period"], market["interval"])
         except Exception as exc:
-            warnings.append(f"Primary symbol {source_symbol} failed: {exc}. Using fallback {market['fallback_symbol']}.")
+            warnings.append(f"伦敦金现货数据源 {source_symbol} 暂不可用：{exc}。系统将切换到 {market['fallback_symbol']} 黄金期货代理。")
             source_symbol = market["fallback_symbol"]
             try:
                 prices = download_prices(source_symbol, market["period"], market["interval"])
             except Exception as fallback_exc:
                 fred_gold = market.get("fred_gold_series", "GOLDAMGBD228NLBM")
-                warnings.append(
-                    f"Fallback symbol {source_symbol} failed: {fallback_exc}. Using FRED {fred_gold} London gold fixing."
-                )
+                warnings.append(f"黄金期货代理 {source_symbol} 暂不可用：{fallback_exc}。系统将尝试 FRED {fred_gold} 黄金定盘价。")
                 try:
                     source_symbol = f"FRED:{fred_gold}"
                     prices = download_fred_gold_price(fred_gold)
                 except Exception as fred_exc:
                     free_url = market.get("free_gold_api_url", "https://freegoldapi.com/data/latest.csv")
-                    warnings.append(
-                        f"FRED gold series {fred_gold} failed: {fred_exc}. Using FreeGoldAPI historical gold dataset."
-                    )
+                    warnings.append(f"FRED 黄金序列 {fred_gold} 暂不可用：{fred_exc}。系统将切换到 FreeGoldAPI 历史黄金数据。")
                     source_symbol = "FREEGOLDAPI:GOLD"
                     prices = download_free_gold_api(free_url)
 
     try:
         proxy_prices = download_prices(market["proxy_etf_symbol"], market["period"], market["interval"])
     except Exception as exc:
-        warnings.append(f"Proxy ETF {market['proxy_etf_symbol']} failed: {exc}. Max pain conversion may be unavailable.")
+        warnings.append(f"GLD 代理价格暂不可用：{exc}。期权最大痛点换算可能缺失。")
         proxy_prices = pd.DataFrame()
 
     try:
         macro = download_fred_series(config["fred_series"])
     except Exception as exc:
-        warnings.append(f"FRED macro download failed: {exc}. Macro score will be partially unavailable.")
+        warnings.append(f"FRED 宏观数据下载失败：{exc}。宏观评分将部分缺失。")
         macro = pd.DataFrame(index=prices.index)
 
     if not prices.empty:
         age_days = (pd.Timestamp.utcnow().tz_localize(None) - prices.index[-1]).days
         if age_days > 7:
-            warnings.append(f"Price data is {age_days} days old; refresh source credentials or use a live market data API.")
+            warnings.append(f"价格数据已滞后 {age_days} 天；请配置实时行情 API 以提升时效。")
 
     return MarketBundle(
         prices=prices,
@@ -224,7 +220,7 @@ def compute_gld_max_pain(config: dict, spot_price: float, proxy_price: Optional[
         ticker = yf.Ticker(symbol)
         expiries = list(ticker.options)
         if not expiries:
-            return None, [f"No options expiries returned for {symbol}."]
+            return None, [f"{symbol} 期权到期日数据为空，暂无法计算最大痛点。"]
 
         today = dt.date.today()
         parsed = [(dt.date.fromisoformat(expiry), expiry) for expiry in expiries]
@@ -235,7 +231,7 @@ def compute_gld_max_pain(config: dict, spot_price: float, proxy_price: Optional[
         puts = chain.puts[["strike", "openInterest"]].dropna()
         strikes = np.array(sorted(set(calls["strike"]).union(set(puts["strike"]))))
         if len(strikes) == 0:
-            return None, [f"No strikes returned for {symbol} {expiry}."]
+            return None, [f"{symbol} {expiry} 行权价数据为空，暂无法计算最大痛点。"]
 
         call_strikes = calls["strike"].to_numpy()
         call_oi = calls["openInterest"].fillna(0).to_numpy()
@@ -253,7 +249,7 @@ def compute_gld_max_pain(config: dict, spot_price: float, proxy_price: Optional[
         if proxy_price and proxy_price > 0:
             converted = gld_max_pain * (spot_price / proxy_price)
         else:
-            warnings.append("Proxy ETF price unavailable; max pain cannot be converted to XAUUSD.")
+            warnings.append("GLD 代理价格缺失，最大痛点暂无法换算为伦敦金等价价格。")
 
         return {
             "proxy_symbol": symbol,
@@ -262,7 +258,7 @@ def compute_gld_max_pain(config: dict, spot_price: float, proxy_price: Optional[
             "proxy_max_pain": gld_max_pain,
             "spot_equivalent": converted,
             "proxy_last": proxy_price,
-            "method": "GLD listed options open interest; converted by XAUUSD/GLD spot ratio.",
+            "method": "基于 GLD 期权未平仓量计算最大痛点，并按 XAUUSD/GLD 比例换算。",
         }, warnings
     except Exception as exc:
-        return None, [f"GLD max pain unavailable: {exc}"]
+        return None, [f"GLD 期权最大痛点暂不可用：{exc}"]

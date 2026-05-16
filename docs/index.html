@@ -28,22 +28,22 @@
           <small id="confidence">--</small>
         </article>
         <article class="metric">
-          <span>价格</span>
+          <span>最新参考价</span>
           <strong id="price">--</strong>
           <small id="asOf">--</small>
         </article>
         <article class="metric">
-          <span>目标仓位</span>
+          <span>模型目标仓位</span>
           <strong id="position">--</strong>
           <small id="score">--</small>
         </article>
         <article class="metric">
-          <span>中枢偏离</span>
+          <span>估值偏离</span>
           <strong id="fairGap">--</strong>
           <small id="fairValue">--</small>
         </article>
         <article class="metric">
-          <span>最大痛苦代理</span>
+          <span>期权最大痛点</span>
           <strong id="maxPain">--</strong>
           <small id="maxPainMeta">--</small>
         </article>
@@ -52,22 +52,22 @@
       <section class="chart-layout">
         <div class="panel wide">
           <div class="panel-head">
-            <h2>价格与趋势</h2>
+            <h2>价格走势与均线</h2>
             <span id="sourceSymbol">--</span>
           </div>
           <canvas id="priceChart" height="120"></canvas>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <h2>策略得分</h2>
-            <span>短线 / 中长线</span>
+            <h2>信号评分</h2>
+            <span>短线动量 / 中长期趋势</span>
           </div>
           <canvas id="scoreChart" height="180"></canvas>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <h2>回测净值</h2>
-            <span>一日延迟执行</span>
+            <h2>历史回测净值</h2>
+            <span>按次日执行估算</span>
           </div>
           <canvas id="equityChart" height="180"></canvas>
         </div>
@@ -75,21 +75,30 @@
 
       <section class="detail-grid">
         <article class="panel">
-          <h2>风控位</h2>
+          <h2>关键风控位</h2>
           <dl class="kv">
-            <div><dt>止损</dt><dd id="stopLoss">--</dd></div>
-            <div><dt>止盈</dt><dd id="takeProfit">--</dd></div>
-            <div><dt>ATR</dt><dd id="atr">--</dd></div>
-            <div><dt>RSI</dt><dd id="rsi">--</dd></div>
+            <div><dt>参考止损</dt><dd id="stopLoss">--</dd></div>
+            <div><dt>参考止盈</dt><dd id="takeProfit">--</dd></div>
+            <div><dt>平均真实波幅</dt><dd id="atr">--</dd></div>
+            <div><dt>相对强弱指标</dt><dd id="rsi">--</dd></div>
           </dl>
         </article>
         <article class="panel">
-          <h2>宏观指标</h2>
+          <h2>个人持仓建议</h2>
           <dl class="kv">
-            <div><dt>10Y 实际利率</dt><dd id="realYield">--</dd></div>
-            <div><dt>美元广义指数</dt><dd id="usdIndex">--</dd></div>
-            <div><dt>VIX</dt><dd id="vix">--</dd></div>
-            <div><dt>宏观分</dt><dd id="macroScore">--</dd></div>
+            <div><dt>当前敞口</dt><dd id="personalExposure">--</dd></div>
+            <div><dt>模型目标</dt><dd id="personalTarget">--</dd></div>
+            <div><dt>需要调整</dt><dd id="personalAdjust">--</dd></div>
+            <div><dt>仓位风险</dt><dd id="personalRisk">--</dd></div>
+          </dl>
+        </article>
+        <article class="panel">
+          <h2>宏观驱动</h2>
+          <dl class="kv">
+            <div><dt>10年期实际利率</dt><dd id="realYield">--</dd></div>
+            <div><dt>美元指数压力</dt><dd id="usdIndex">--</dd></div>
+            <div><dt>恐慌指数</dt><dd id="vix">--</dd></div>
+            <div><dt>宏观评分</dt><dd id="macroScore">--</dd></div>
           </dl>
         </article>
         <article class="panel">
@@ -105,7 +114,7 @@
 
       <section class="panel notes">
         <div class="panel-head">
-          <h2>系统提示</h2>
+          <h2>数据与风险提示</h2>
           <span id="updatedAt">--</span>
         </div>
         <ul id="notes"></ul>

@@ -33,5 +33,11 @@
   "report": {
     "output_dir": "docs/data",
     "lookback_points": 520
+  },
+  "personal": {
+    "portfolio_value_cny": 300000,
+    "current_position_pct": 1.0,
+    "max_single_asset_pct": 0.5,
+    "notes": "用户当前伦敦金为30万满仓；本模块只做仓位风险提示，不构成保证收益的投资建议。"
   }
 }

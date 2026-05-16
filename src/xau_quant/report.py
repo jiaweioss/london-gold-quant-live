@@ -59,6 +59,7 @@ def build_report(
     ]:
         if col in latest:
             macro[col] = _safe_float(latest.get(col))
+    personal = build_personal_advice(config, latest_signal)
 
     return {
         "generated_at": pd.Timestamp.utcnow().isoformat(),
@@ -70,6 +71,7 @@ def build_report(
         "macro": macro,
         "fair_value": fair_value,
         "max_pain": max_pain,
+        "personal_advice": personal,
         "backtest": metrics,
         "series": {
             "price": _records(signals, ["close", "sma_50", "sma_200", "target_position"], lookback),
@@ -78,10 +80,44 @@ def build_report(
         },
         "warnings": warnings,
         "notes": [
-            "Signals are generated from end-of-day data and executed with a one-bar lag in backtests.",
-            "GLD max pain is a proxy for gold options positioning, not the official XAUUSD or CME options max pain.",
-            "GitHub Pages is static; near-real-time display requires more frequent data jobs or a live API backend.",
+            "信号基于收盘后数据生成，回测默认按下一根K线执行。",
+            "GLD 最大痛点只是黄金期权情绪代理，不等同于伦敦金或 COMEX 官方最大痛点。",
+            "GitHub Pages 是静态页面，强实时行情需要额外接入后端或行情 WebSocket。",
         ],
+    }
+
+
+def build_personal_advice(config: dict, latest_signal: Dict[str, object]) -> Optional[Dict[str, object]]:
+    personal = config.get("personal")
+    if not personal:
+        return None
+    portfolio = float(personal.get("portfolio_value_cny", 0))
+    current_pct = float(personal.get("current_position_pct", 0))
+    target_pct = float(latest_signal.get("target_position", 0))
+    max_pct = float(personal.get("max_single_asset_pct", 1))
+    current_exposure = portfolio * current_pct
+    target_exposure = portfolio * target_pct
+    adjustment = target_exposure - current_exposure
+    if adjustment < -1:
+        adjustment_text = f"降低约 ¥{abs(adjustment):,.0f} 敞口"
+    elif adjustment > 1:
+        adjustment_text = f"增加约 ¥{adjustment:,.0f} 敞口"
+    else:
+        adjustment_text = "无需明显调整"
+    risk_level = "偏高" if current_pct > max_pct else "可控"
+    if current_pct >= 0.95:
+        risk_level = "满仓，风险偏高"
+    return {
+        "portfolio_value_cny": portfolio,
+        "current_position_pct": current_pct,
+        "target_position_pct": target_pct,
+        "max_single_asset_pct": max_pct,
+        "current_exposure_cny": current_exposure,
+        "target_exposure_cny": target_exposure,
+        "adjustment_cny": adjustment,
+        "adjustment_text": adjustment_text,
+        "risk_level": risk_level,
+        "note": personal.get("notes"),
     }
 
 
