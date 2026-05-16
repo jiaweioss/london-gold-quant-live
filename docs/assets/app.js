@@ -187,5 +187,5 @@ document.addEventListener("DOMContentLoaded", () => {
     setText("action", "加载失败");
     setText("confidence", err.message);
   });
-  window.setInterval(loadReport, 5 * 60 * 1000);
+  window.setInterval(loadReport, 30 * 1000);
 });

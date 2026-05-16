@@ -13,7 +13,7 @@
 - 最大痛苦值：用 GLD 期权链计算 max pain，并按 GLD 与 XAUUSD 比例换算为黄金现货代理值。
 - 回测：长仓/空仓或可选做空，输出收益、波动、夏普、最大回撤、交易次数。
 - 网页展示：`docs/` 可直接用于 GitHub Pages。
-- 自动更新：GitHub Actions 可定时生成并部署最新报告。
+- 高频更新：GitHub Actions 每 5 分钟生成并部署最新报告，页面每 30 秒自动拉取一次。
 
 ## 快速开始
 
@@ -55,10 +55,11 @@ python -m xau_quant run --period 15y
 ## GitHub Pages 部署
 
 1. 将本仓库推到 GitHub。
-2. 在仓库设置里启用 GitHub Pages，推荐选择 GitHub Actions。
-3. 手动触发或等待 `.github/workflows/update-report.yml`。
+2. 在仓库 Secrets 中配置 `TWELVEDATA_API_KEY`，用于获取更及时的 `XAU/USD` 日线/盘中数据。
+3. 在仓库设置里启用 GitHub Pages，选择 GitHub Actions。
+4. 手动触发或等待 `.github/workflows/update-report.yml`。
 
-静态页面会读取 `docs/data/latest.json`。页面会自动轮询，但 GitHub Pages 本身不是交易终端，数据的真实刷新频率取决于 GitHub Actions 和上游数据源。
+静态页面会读取 `docs/data/latest.json`。GitHub Actions 官方支持的最短定时周期是 5 分钟，且实际运行可能受队列延迟影响；如果你需要秒级强实时，需要额外部署后端服务或行情 WebSocket。
 
 ## 目录
 

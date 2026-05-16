@@ -1,9 +1,11 @@
 name: Update XAU Quant Report
 
 on:
+  push:
+    branches: [master, main]
   workflow_dispatch:
   schedule:
-    - cron: "30 23 * * 1-5"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: read
@@ -33,6 +35,8 @@ jobs:
           pip install -e .
 
       - name: Generate report
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
         run: python -m xau_quant run --config config/default.json
 
       - name: Configure Pages
